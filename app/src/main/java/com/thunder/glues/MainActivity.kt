@@ -38,7 +38,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
@@ -118,3 +117,84 @@ fun ThunderApp(prefs: Prefs) {
 
 @Composable
 private fun Page(pad: PaddingValues, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(pad)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        content = content
+    )
+}
+
+@Composable
+private fun PageTitle(t: String) {
+    Text(t, fontSize = 34.sp, fontWeight = FontWeight.Black, modifier = Modifier.padding(bottom = 12.dp))
+}
+
+@Composable
+private fun Section(t: String) {
+    Text(
+        t,
+        color = Mute,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(start = 6.dp, top = 18.dp, bottom = 8.dp)
+    )
+}
+
+@Composable
+private fun ThunderCard(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(bottom = 12.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(CardBg),
+        content = content
+    )
+}
+
+@Composable
+private fun SettingRow(
+    title: String,
+    sub: String? = null,
+    value: String? = null,
+    valueColor: Color = Mute,
+    onClick: (() -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null
+) {
+    val base = Modifier.fillMaxWidth().heightIn(min = 60.dp)
+    val mod = if (onClick != null) base.clickable(onClick = onClick) else base
+    Row(
+        mod.padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            if (sub != null) Text(sub, color = Mute, fontSize = 14.sp)
+        }
+        if (value != null) {
+            Text(
+                value,
+                color = valueColor,
+                fontSize = 15.sp,
+                fontWeight = if (valueColor == Orange) FontWeight.Bold else FontWeight.Normal
+            )
+        }
+        trailing?.invoke()
+    }
+}
+
+@Composable
+private fun ThunderSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
+    Switch(
+        checked = checked,
+        onCheckedChange = onChange,
+        colors = SwitchDefaults.colors(
+            checkedThumbColor = Black,
+            checkedTrackColor = Orange,
+            uncheckedThumbColor = White,
+            uncheckedTrackColor = Color(0xFF2C2C2C)
+        )
